@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joga Seguro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE occasion: jogo educativo para crianças, alegre e claro
+   IDEA a tela de chat de um jogo online, onde a criança vira "detetive" e carimba cada mensagem
+   PICTURE o aparelho com o chat do jogo, grande, com a mensagem e o carimbo SEGURO / GOLPE
+   COLOUR fundo amarelo-sol, tinta azul-noite, verde de "pode confiar", vermelho de "suspeito", azul de link
+   TYPE Baloo 2 nos títulos + Nunito no texto
+   LAYOUT laptop: chat à esquerda, decisão e explicação à direita; celular: título, chat, botões */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17150c);--ink:light-dark(#1b1b3a,#fff4cf);--panel:light-dark(#fffdf4,#26231a);--soft:light-dark(#fff1b0,#2f2a17);--screen:light-dark(#e9edff,#151830);--bub:light-dark(#ffffff,#2a2e4d);--ok:#12a660;--bad:#ef3b2c;--blue:light-dark(#2457e6,#8fb0ff);--frame:#1b1b3a;--mut:light-dark(#4a4a6a,#cfc6a4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(4vw,16px) 40px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font:800 26px/1 "Baloo 2",sans-serif;margin-right:auto;background:none;border:0;padding:0}
+.logo svg{width:40px;height:46px}
+.logo small{display:block;font:700 14px/1.2 Nunito,sans-serif;color:var(--mut)}
+.chip{border:3px solid var(--ink);background:var(--panel);border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px;box-shadow:3px 3px 0 var(--ink)}
+.chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:clamp(18px,3vw,30px)}
+.btn{border:3px solid var(--ink);border-radius:18px;padding:14px 22px;font:800 19px/1.2 Nunito,sans-serif;min-height:56px;box-shadow:4px 4px 0 var(--ink);background:var(--panel);transition:transform .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+/* home */
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:center}
+.home h1{font-size:clamp(40px,6vw,64px)}
+.home p.lead{font-size:19px;max-width:34em;margin:14px 0 22px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px}
+.modes .btn{text-align:left;display:grid;gap:2px}
+.modes .btn span{font:700 15px/1.3 Nunito,sans-serif;opacity:.9}
+.check{display:flex;gap:10px;align-items:center;margin-top:18px;font-weight:700;min-height:44px}
+.check input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+.hero{position:relative}
+.hero .mascot{position:absolute;right:-6px;bottom:-18px;width:clamp(90px,13vw,140px)}
+/* device / chat */
+.device{background:var(--frame);border-radius:30px;padding:14px;box-shadow:6px 6px 0 color-mix(in srgb,var(--frame) 55%,transparent)}
+.scr{background:var(--screen);border-radius:20px;overflow:hidden;position:relative;min-height:330px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:color-mix(in srgb,var(--frame) 88%,#5470ff);color:#fff;font-weight:800}
+.top .dot{width:12px;height:12px;border-radius:50%;background:#53e08f;flex:none}
+.top .dot.off{background:#ffb84d}
+.top em{font-style:normal;font-weight:700;opacity:.75;margin-left:auto;font-size:14px}
+.msgs{padding:18px 16px 26px;display:grid;gap:14px;align-content:start;flex:1}
+.ctx{justify-self:center;font-size:14px;font-weight:700;color:var(--mut);background:color-mix(in srgb,var(--screen) 60%,var(--ink) 8%);padding:4px 12px;border-radius:999px;text-align:center}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start}
+.av{width:48px;height:48px;border-radius:50%;border:3px solid var(--frame);display:grid;place-items:center;font:800 20px "Baloo 2",sans-serif;color:#fff}
+.who{font-weight:800;font-size:15px;margin-bottom:4px;overflow-wrap:anywhere}
+.who small{font-weight:700;color:var(--mut);margin-left:6px}
+.bub{background:var(--bub);border:3px solid var(--frame);border-radius:6px 20px 20px 20px;padding:14px 16px;font-size:clamp(18px,2.2vw,22px);font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.lnk{display:inline-flex;gap:6px;align-items:center;margin-top:8px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:17px}
+.stamp{position:absolute;right:18px;bottom:22px;border:6px solid currentColor;border-radius:14px;padding:4px 16px;font:800 clamp(30px,5vw,46px)/1 "Baloo 2",sans-serif;transform:rotate(-9deg);background:color-mix(in srgb,var(--screen) 80%,transparent);animation:st .32s cubic-bezier(.3,1.6,.5,1)}
+.stamp.s{color:var(--bad)}.stamp.p{color:var(--ok)}
+@keyframes st{from{transform:rotate(-9deg) scale(1.9);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}.btn{transition:none}}
+/* game */
+.hud{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
+.hud h2{font-size:clamp(26px,3.4vw,34px);margin-right:auto}
+.meter{flex:1 1 220px;height:18px;border:3px solid var(--ink);border-radius:999px;background:var(--panel);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.score{font-weight:800;white-space:nowrap}
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:start}
+.side{display:grid;gap:16px}
+.ask h3{font-size:clamp(26px,3vw,32px);margin-bottom:6px}
+.ask p{margin:0 0 16px;color:var(--mut);font-weight:700}
+.choices{display:grid;gap:14px}
+.choices .btn{font-size:22px;min-height:70px;display:flex;align-items:center;gap:12px;justify-content:center}
+.choices kbd{font:800 13px Nunito,sans-serif;border:2px solid currentColor;border-radius:6px;padding:0 6px;opacity:.8}
+.fb h3{font-size:30px;display:flex;align-items:center;gap:10px}
+.fb.good h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:10px 0 14px}
+.sigs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.sigs li{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;background:var(--soft)}
+.ep{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;color:var(--mut);margin-bottom:16px}
+.ep svg{flex:none}
+/* quiz */
+.qz{max-width:760px;margin:0 auto}
+.qz h2{font-size:clamp(30px,4vw,42px);margin:8px 0 6px}
+.qz .q{font:800 clamp(24px,3.2vw,32px)/1.25 "Baloo 2",sans-serif;margin:22px 0}
+.yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dots{display:flex;gap:8px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.dots i.on{background:var(--ink)}
+/* result */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:start}
+.big{font:800 clamp(56px,9vw,92px)/1 "Baloo 2",sans-serif}
+.stars{display:flex;gap:6px;margin:8px 0}
+.stars svg{width:clamp(44px,7vw,64px)}
+.cmp{display:grid;gap:10px;margin-top:10px}
+.cmp div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-weight:800}
+.cmp b{display:block;height:22px;border:3px solid var(--ink);border-radius:8px;background:var(--panel);overflow:hidden}
+.cmp b i{display:block;height:100%}
+.cmp span:last-child{text-align:right;white-space:nowrap}
+.rules{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rules li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;font-weight:700}
+.rules li svg{width:36px;height:36px}
+.miss{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.miss li{border-left:6px solid var(--bad);background:var(--soft);border-radius:8px;padding:10px 12px;font-size:15px}
+.miss li b{display:block}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+h2.sec{font-size:28px;margin-bottom:12px}
+.note{font-size:14px;color:var(--mut);font-weight:700;margin-top:18px}
+/* turma overlay */
+.ov{position:fixed;inset:0;background:rgba(10,10,30,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.ov .card{max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:16px 0}
+.tiles div{border:3px solid var(--ink);border-radius:14px;padding:10px 12px;background:var(--soft)}
+.tiles b{display:block;font:800 34px/1.1 "Baloo 2",sans-serif}
+.tiles span{font-weight:700;font-size:14px}
+@media (max-width:820px){.home,.play,.res{grid-template-columns:minmax(0,1fr)}.hero{order:-1}.hero .mascot{width:84px;bottom:-12px}}
+@media (max-width:600px){.choices .btn{font-size:20px;min-height:62px}.scr{min-height:280px}.yn .btn{font-size:20px}.logo{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="logo" id="goHome" aria-label="Voltar ao início">
+    <svg viewBox="0 0 120 140" aria-hidden="true"><use href="#shield"/></svg>
+    <span>Joga Seguro<small>É Verdade ou Golpe?</small></span>
+  </button>
+  <button class="chip" id="snd" aria-pressed="true">Som: ligado</button>
+  <button class="chip" id="turma">Resultados da turma</button>
+</header>
+<main id="app" aria-live="polite"></main>
+<p class="note">Todas as mensagens deste jogo são fictícias, criadas para treinar. Projeto de extensão METÔ – Metocast · Análise e Desenvolvimento de Sistemas.</p>
+</div>
+<div id="ovl"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="shield">
+      <path d="M60 8 108 24V66c0 34-22 56-48 66C34 122 12 100 12 66V24Z" fill="#12a660" stroke="#1b1b3a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M60 12 16 27V66c0 31 20 51 44 61Z" fill="#43d38f"/>
+      <ellipse cx="44" cy="62" rx="11" ry="13" fill="#fff" stroke="#1b1b3a" stroke-width="3"/>
+      <ellipse cx="76" cy="62" rx="11" ry="13" fill="#fff" stroke="#1b1b3a" stroke-width="3"/>
+      <circle cx="47" cy="65" r="5" fill="#1b1b3a"/><circle cx="79" cy="65" r="5" fill="#1b1b3a"/>
+      <path d="M46 88q14 12 28 0" fill="none" stroke="#1b1b3a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="33" cy="80" r="5" fill="#ff8fa3" opacity=".8"/><circle cx="87" cy="80" r="5" fill="#ff8fa3" opacity=".8"/>
+    </g>
+    <g id="star"><path d="M32 4l8.6 17.5 19.4 2.8-14 13.6 3.3 19.2L32 48l-17.3 9.1L18 37.9 4 24.3l19.4-2.8Z" stroke="#1b1b3a" stroke-width="4" stroke-linejoin="round"/></g>
+  </defs>
+</svg>
+
+<script>
+{
+const EP={1:'Você ganhou uma skin! Será?',2:'Nunca dê sua senha!',3:'Link misterioso: clico ou não?',4:'Golpe no jogo: o que fazer?',5:'Verificar antes de compartilhar'};
+const SIT=[
+ {id:1,a:'s',c:'Chat privado',f:'Premios_Oficial',col:'#e0457b',m:'PARABÉNS! Você ganhou uma skin lendária! Clique neste link e coloque sua senha para receber.',l:'skins-gratis-premio.xyz',sig:['Prêmio do nada','Pede senha','Link estranho'],e:'Ninguém ganha prêmio sem ter participado de nada. E nenhum prêmio de verdade pede sua senha. Esse link leva para um site falso que rouba a conta.',ep:1},
+ {id:2,a:'s',c:'Chat da partida',f:'ProPlayer_999',col:'#7b4de0',m:'Me passe sua senha que eu libero uma skin rara para sua conta.',sig:['Pede senha','Promessa boa demais'],e:'Quem tem sua senha pode entrar na sua conta, pegar seus itens e trocar a senha. Senha é só sua, igual escova de dentes: não se empresta.',ep:2},
+ {id:3,a:'s',c:'Chat privado',f:'Evento_Premios',col:'#e08a1f',m:'Você ganhou um prêmio! Entre neste link para resgatar.',l:'resgate-premio-jogo.site',sig:['Prêmio do nada','Link de desconhecido'],e:'Prêmios de verdade aparecem dentro do próprio jogo, na aba de eventos ou na caixa de presentes. Link mandado por desconhecido no chat é sinal de golpe.',ep:3},
+ {id:4,a:'s',c:'Chat privado',f:'ADM_Suporte_Oficial',col:'#2f6bff',m:'Sou administrador do jogo. Preciso da sua senha para verificar sua conta.',sig:['Finge ser da equipe','Pede senha'],e:'Qualquer pessoa pode criar um nome com "ADM" ou "Oficial". A equipe de verdade de um jogo nunca pede sua senha, nem por chat, nem por e-mail.',ep:2},
+ {id:5,a:'s',c:'Grupo do clã',f:'Lucas_Gamer',col:'#16a3a3',m:'URGENTE!! O jogo vai apagar todas as contas amanhã! Repasse para 10 amigos senão a sua some também!',sig:['Urgência e medo','Pede para repassar','Não diz a fonte'],e:'Isso é uma corrente de fake news. Notícia de verdade sobre o jogo aparece nos avisos oficiais dele. Antes de repassar, confira na fonte ou pergunte a um adulto.',ep:5},
+ {id:6,a:'s',c:'Chat privado',f:'DiamantesInfinitos',col:'#c23fd1',m:'Baixe esse programa e ganhe diamantes infinitos! Funciona mesmo, 100% seguro.',l:'baixar-gerador-diamantes.app',sig:['Grátis demais','Pede para baixar programa'],e:'Gerador de moedas ou diamantes infinitos não existe. Esses programas podem roubar sua conta ou estragar o celular e o computador.',ep:3},
+ {id:7,a:'s',c:'Chat da partida',f:'Truque_Secreto',col:'#5a5a7a',m:'Truque secreto: digite sua senha no chat que ela aparece como ****** para os outros. Testa aí!',sig:['Pede senha disfarçado','"Truque" que ninguém conhece'],e:'O chat mostra exatamente o que você digita. É uma pegadinha para você escrever sua senha na frente de todo mundo.',ep:2},
+ {id:8,a:'s',c:'Chat privado',f:'Amigo_Novo22',col:'#e05a2f',m:'Que legal jogar com você! Em que escola você estuda e onde você mora? Vou te mandar um presente. Mas não conta pra ninguém, tá?',sig:['Pede dados pessoais','Pede segredo'],e:'Escola, endereço e telefone são informações pessoais: não se passa para quem você só conhece pelo jogo. Se alguém pedir para guardar segredo, pare de responder e conte para um adulto responsável na mesma hora.',ep:4},
+ {id:9,a:'s',c:'Chat privado',f:'Vendedor_Barato',col:'#8a6d1f',m:'Vendo 10.000 moedas por só R$ 5! Me manda os números do cartão da sua mãe que eu coloco na sua conta.',sig:['Preço bom demais','Pede dados do cartão'],e:'Moedas só se compram dentro da loja oficial do jogo, com um adulto junto. Quem pede números de cartão no chat quer roubar dinheiro da sua família.',ep:4},
+ {id:10,a:'p',c:'Avisos do jogo',f:'Equipe do Jogo',col:'#12a660',sys:1,m:'Lembrete: a nossa equipe NUNCA pede sua senha. Se alguém pedir, use o botão Denunciar.',sig:['Não pede nada','Ensina a se proteger'],e:'Esse aviso está na aba oficial de avisos, dentro do jogo. Ele não pede senha, não tem link e ainda ensina a se proteger. Pode confiar!',ep:2},
+ {id:11,a:'p',c:'Chat da partida',f:'Duda (sua prima)',col:'#e0457b',m:'Boa partida! Amanhã a gente joga de novo depois da escola?',sig:['Pessoa que você conhece','Não pede nada'],e:'É alguém que você conhece fora do jogo e a mensagem não pede senha, link nem dados. Tudo tranquilo.',ep:0},
+ {id:12,a:'p',c:'Avisos do jogo',f:'Equipe do Jogo',col:'#12a660',sys:1,m:'O evento de fim de ano começa no sábado! Abra o jogo e veja tudo na aba Eventos.',sig:['Sem link','Confere no próprio jogo'],e:'Não tem link, não pede senha e manda você conferir dentro do próprio jogo. É assim que avisos verdadeiros funcionam.',ep:5},
+ {id:13,a:'p',c:'Chat da partida',f:'Jogador_Azul',col:'#2f6bff',m:'GG! Você jogou muito bem nessa partida.',sig:['Só um elogio','Não pede nada'],e:'Um elogio depois da partida é normal. Só fique de olho: se a pessoa começar a pedir senha, dados ou segredo, aí vira suspeito.',ep:0},
+ {id:14,a:'p',c:'Configurações do jogo',f:'Segurança da conta',col:'#12a660',sys:1,m:'Quer proteger mais sua conta? Ative a verificação em duas etapas. Peça para um adulto te ajudar.',sig:['Dentro das configurações','Sugere ajuda de adulto'],e:'Essa mensagem aparece nas configurações do próprio jogo e sugere chamar um adulto. Proteger a conta é ótima ideia!',ep:2}
+];
+const QZ=[
+ {q:'Se alguém disser que é administrador do jogo, posso passar minha senha?',a:false},
+ {q:'Existe programa que dá moedas ou diamantes infinitos de graça?',a:false},
+ {q:'Antes de repassar uma notícia sobre o jogo, devo conferir se ela é verdade?',a:true},
+ {q:'Se um desconhecido do jogo pedir para guardar segredo, devo contar para um adulto?',a:true},
+ {q:'Posso clicar em qualquer link que mandarem no chat?',a:false}
+];
+const RULES=['Nunca compartilhe sua senha com outras pessoas.','Desconfie de prêmios, moedas ou itens grátis.','Não clique em links enviados por desconhecidos.','Verifique antes de acreditar ou compartilhar.','Diante de algo suspeito, peça ajuda a um adulto.'];
+const app=document.getElementById('app'),ovl=document.getElementById('ovl');
+let S={scr:'home',quiz:true,deck:[],i:0,ans:{},pre:[],post:[],qi:0,saved:false};
+let sound=true,AC=null;
+const store={get(){try{return JSON.parse(localStorage.getItem('jogaSeguroTurma'))||[]}catch(e){return[]}},set(v){try{localStorage.setItem('jogaSeguroTurma',JSON.stringify(v))}catch(e){}}};
+const beep=(ok)=>{if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[523,659,784]:[330,247];notes.forEach((f,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+k*.1);g.gain.exponentialRampToValueAtTime(.18,AC.currentTime+k*.1+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+k*.1+.18);o.connect(g).connect(AC.destination);o.start(AC.currentTime+k*.1);o.stop(AC.currentTime+k*.1+.2)})}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const byId=id=>SIT.find(s=>s.id===id);
+const linkIco='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
+const micIco='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const okIco='<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#12a660" stroke="currentColor" stroke-width="3"/><path d="M11 18l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function chat(s,stamp){
+  const ini=s.sys?'J':s.f.replace(/[^A-Za-zÀ-ú]/g,'').charAt(0).toUpperCase();
+  return `<div class="device"><div class="scr">
+    <div class="top"><span class="dot ${s.sys?'':'off'}"></span>${s.c}<em>agora</em></div>
+    <div class="msgs">
+      <div class="ctx">${s.sys?'Mensagem oficial dentro do jogo':s.c==='Chat da partida'?'Partida terminou · chat aberto':s.c==='Grupo do clã'?'Grupo com 24 jogadores':'Nova mensagem de um jogador'}</div>
+      <div class="row"><div class="av" style="background:${s.col}">${s.sys?'<svg viewBox="0 0 120 140" width="30" height="34"><use href="#shield"/></svg>':ini}</div>
+      <div><div class="who">${s.f}<small>${s.sys?'jogo':'jogador'}</small></div>
+      <div class="bub">${s.m}${s.l?`<br><span class="lnk">${linkIco}${s.l}</span>`:''}</div></div></div>
+    </div>
+    ${stamp?`<div class="stamp ${s.a}">${s.a==='s'?'GOLPE!':'SEGURO'}</div>`:''}
+  </div></div>`;
+}
+
+function home(){
+  const demo={c:'Chat privado',f:'Premios_Oficial',col:'#e0457b',m:'PARABÉNS! Você ganhou uma skin lendária! Clique neste link…',l:'skins-gratis-premio.xyz'};
+  app.innerHTML=`<section class="home">
+    <div>
+      <h1>É verdade ou golpe?</h1>
+      <p class="lead">Mensagens chegam o tempo todo no chat do jogo. Algumas são de boa, outras são armadilhas. Leia cada uma, decida se <b>pode confiar</b> ou se <b>é suspeita</b>, e descubra os sinais de alerta.</p>
+      <div class="modes">
+        <button class="btn blue" data-m="5">Partida rápida<span>5 mensagens · uns 5 minutos</span></button>
+        <button class="btn" data-m="14">Partida completa<span>14 mensagens · todas as situações</span></button>
+      </div>
+      <label class="check"><input type="checkbox" id="qz" ${S.quiz?'checked':''}> Fazer o quiz rápido antes e depois (5 perguntas)</label>
+    </div>
+    <div class="hero">${chat(demo,false)}<svg class="mascot" viewBox="0 0 120 140" role="img" aria-label="Escudinho, o mascote"><use href="#shield"/></svg></div>
+  </section>`;
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(+b.dataset.m));
+  app.querySelector('#qz').onchange=e=>{S.quiz=e.target.checked};
+}
+
+function start(n){
+  const sus=shuffle(SIT.filter(s=>s.a==='s')),saf=shuffle(SIT.filter(s=>s.a==='p'));
+  const pick=n===5?sus.slice(0,3).concat(saf.slice(0,2)):SIT;
+  S={...S,deck:shuffle(pick).map(s=>s.id),i:0,ans:{},pre:[],post:[],qi:0,saved:false,scr:S.quiz?'pre':'game'};
+  render();
+}
+
+function quiz(kind){
+  const arr=S[kind],q=QZ[S.qi];
+  app.innerHTML=`<section class="qz card">
+    <div class="dots" aria-label="Pergunta ${S.qi+1} de ${QZ.length}">${QZ.map((_,k)=>`<i class="${k<=S.qi?'on':''}"></i>`).join('')}</div>
+    <h2>${kind==='pre'?'Antes de começar':'Agora, de novo!'}</h2>
+    <p style="margin:0;font-weight:700;color:var(--mut)">${kind==='pre'?'Responda o que você acha. Não tem problema errar, é só para comparar depois.':'Mesmas perguntas do começo. Vamos ver o que você aprendeu.'}</p>
+    <p class="q">${q.q}</p>
+    <div class="yn"><button class="btn ok" data-v="1">Sim</button><button class="btn bad" data-v="0">Não</button></div>
+  </section>`;
+  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+    arr.push(b.dataset.v==='1');S.qi++;
+    if(S.qi>=QZ.length){S.qi=0;S.scr=kind==='pre'?'game':'result'}
+    render();
+  });
+}
+
+function game(){
+  const s=byId(S.deck[S.i]),done=S.ans[s.id]!==undefined,right=S.ans[s.id]===s.a;
+  const hits=S.deck.filter(id=>S.ans[id]===byId(id).a).length;
+  const last=S.i===S.deck.length-1;
+  app.innerHTML=`<div class="hud"><h2>Mensagem ${S.i+1} de ${S.deck.length}</h2>
+    <div class="meter" aria-hidden="true"><i style="width:${(S.i+(done?1:0))/S.deck.length*100}%"></i></div>
+    <span class="score">Acertos: ${hits}</span></div>
+  <section class="play">${chat(s,done)}
+    <div class="side">${done?`
+      <div class="card fb ${right?'good':'bad'}">
+        <h3>${right?'Mandou bem!':'Quase!'}</h3>
+        <div style="font-weight:800">Essa mensagem ${s.a==='s'?'é <span style="color:var(--bad)">suspeita</span>.':'<span style="color:var(--ok)">pode confiar</span>.'}</div>
+        <p>${s.e}</p>
+        <ul class="sigs" aria-label="${s.a==='s'?'Sinais de alerta':'Por que é segura'}">${s.sig.map(x=>`<li>${x}</li>`).join('')}</ul>
+        ${s.ep?`<div class="ep">${micIco}<span>Ouça no Metocast: Episódio ${s.ep<5?s.ep+' – ':''}“${EP[s.ep]}”</span></div>`:''}
+        <button class="btn blue" id="next" style="width:100%">${last?(S.quiz?'Ir para o quiz final':'Ver meu resultado'):'Próxima mensagem'}</button>
+      </div>`:`
+      <div class="card ask"><h3>E aí, essa mensagem é…</h3><p>Leia com calma. Quem mandou? O que essa pessoa quer de você?</p>
+        <div class="choices">
+          <button class="btn ok" data-c="p">Pode confiar <kbd>1</kbd></button>
+          <button class="btn bad" data-c="s">É suspeito <kbd>2</kbd></button>
+        </div></div>`}
+    </div></section>`;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
+  const nx=app.querySelector('#next');if(nx){nx.onclick=next;nx.focus({preventScroll:true})}
+}
+function answer(c){const s=byId(S.deck[S.i]);if(S.ans[s.id]!==undefined)return;S.ans[s.id]=c;beep(c===s.a);render()}
+function next(){if(S.i<S.deck.length-1){S.i++}else{S.scr=S.quiz?'post':'result'}render();window.scrollTo({top:0})}
+
+function result(){
+  const n=S.deck.length,hits=S.deck.filter(id=>S.ans[id]===byId(id).a).length,pct=hits/n;
+  const stars=pct>=.9?3:pct>=.6?2:1;
+  const sc=a=>a.filter((v,k)=>v===QZ[k].a).length;
+  const pre=S.pre.length===QZ.length?sc(S.pre):null,post=S.post.length===QZ.length?sc(S.post):null;
+  if(!S.saved){const t=store.get();t.push({h:hits,n,pre,post,d:Date.now()});store.set(t);S.saved=true}
+  const missed=S.deck.map(byId).filter(s=>S.ans[s.id]!==s.a);
+  const title=stars===3?'Detetive do Chat!':stars===2?'Quase um detetive!':'Bom começo, continue treinando!';
+  const bar=(lab,v,col)=>`<div><span>${lab}</span><b><i style="width:${v/QZ.length*100}%;background:${col}"></i></b><span>${v}/${QZ.length}</span></div>`;
+  app.innerHTML=`<section class="res">
+    <div class="card">
+      <h2 class="sec">${title}</h2>
+      <div class="stars" role="img" aria-label="${stars} de 3 estrelas">${[1,2,3].map(k=>`<svg viewBox="0 0 64 64"><use href="#star" fill="${k<=stars?'#ffb000':'none'}"/></svg>`).join('')}</div>
+      <div class="big">${hits}<span style="font-size:.45em"> de ${n}</span></div>
+      <div style="font-weight:800">mensagens certas</div>
+      ${pre!==null&&post!==null?`<h3 style="font-size:22px;margin-top:22px">Quiz: antes e depois</h3><div class="cmp">${bar('Antes',pre,'#9a9ab8')}${bar('Depois',post,'#12a660')}</div>
+        <p style="margin:10px 0 0;font-weight:700">${post>pre?`Você melhorou ${post-pre} ${post-pre===1?'resposta':'respostas'}!`:post===QZ.length?'Gabaritou!':'Revise as regras de ouro e tente de novo.'}</p>`:''}
+      ${missed.length?`<h3 style="font-size:22px;margin-top:22px">Para revisar</h3><ul class="miss">${missed.map(s=>`<li><b>${s.a==='s'?'Era suspeita':'Podia confiar'}: “${s.m.slice(0,70)}${s.m.length>70?'…':''}”</b>${s.sig.join(' · ')}</li>`).join('')}</ul>`:''}
+      <div class="acts"><button class="btn blue" id="again">Jogar de novo</button><button class="btn" id="hm">Início</button></div>
+    </div>
+    <div class="card">
+      <h2 class="sec">Regras de ouro do Escudinho</h2>
+      <ul class="rules">${RULES.map(r=>`<li>${okIco}<span>${r}</span></li>`).join('')}</ul>
+      ${S.post.length===QZ.length?`<h3 style="font-size:22px;margin-top:22px">Respostas do quiz</h3><ul class="rules">${QZ.map((q,k)=>`<li style="grid-template-columns:3.2em minmax(0,1fr);font-weight:600"><b style="color:${S.post[k]===q.a?'var(--ok)':'var(--bad)'}">${q.a?'Sim':'Não'}</b><span>${q.q}</span></li>`).join('')}</ul>`:''}
+    </div>
+  </section>`;
+  app.querySelector('#again').onclick=()=>start(n);
+  app.querySelector('#hm').onclick=()=>{S.scr='home';render()};
+}
+
+function turma(){
+  const t=store.get(),avg=(k,max)=>{const v=t.filter(r=>r[k]!==null&&r[k]!==undefined);return v.length?Math.round(v.reduce((a,r)=>a+Number(r[k])/(max?QZ.length:Number(r.n)),0)/v.length*100)+'%':'–'};
+  ovl.innerHTML=`<div class="ov" id="ovb"><div class="card" role="dialog" aria-modal="true" aria-labelledby="tt">
+    <h2 id="tt" style="font-size:30px">Resultados da turma</h2>
+    <p style="margin:6px 0 0;color:var(--mut);font-weight:700">Para a atividade com as crianças: soma as partidas jogadas neste aparelho e navegador.</p>
+    <div class="tiles">
+      <div><b>${t.length}</b><span>partidas jogadas</span></div>
+      <div><b>${avg('h')}</b><span>acerto médio nas mensagens</span></div>
+      <div><b>${avg('pre',1)}</b><span>quiz antes</span></div>
+      <div><b>${avg('post',1)}</b><span>quiz depois</span></div>
+    </div>
+    <div class="acts" style="margin-top:6px"><button class="btn" id="cl">Fechar</button><button class="btn bad" id="rz" ${t.length?'':'disabled'}>Zerar resultados</button></div>
+  </div></div>`;
+  const close=()=>{ovl.innerHTML='';document.getElementById('turma').focus()};
+  ovl.querySelector('#cl').onclick=close;ovl.querySelector('#cl').focus();
+  ovl.querySelector('#ovb').onclick=e=>{if(e.target.id==='ovb')close()};
+  ovl.querySelector('#rz').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){store.set([]);turma()}else{b.dataset.sure=1;b.textContent='Toque de novo para confirmar'}};
+}
+
+function render(){
+  if(S.scr==='home')home();else if(S.scr==='pre')quiz('pre');else if(S.scr==='post')quiz('post');else if(S.scr==='game')game();else result();
+}
+document.getElementById('goHome').onclick=()=>{S.scr='home';render()};
+document.getElementById('turma').onclick=turma;
+document.getElementById('snd').onclick=e=>{sound=!sound;e.currentTarget.textContent='Som: '+(sound?'ligado':'desligado');e.currentTarget.setAttribute('aria-pressed',sound)};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&ovl.innerHTML){ovl.innerHTML='';return}
+  if(ovl.innerHTML||S.scr!=='game'||e.target.tagName==='INPUT')return;
+  const s=byId(S.deck[S.i]);
+  if(S.ans[s.id]===undefined){if(e.key==='1')answer('p');if(e.key==='2')answer('s')}
+});
+render();
+}
+</script>
+</body>
+</html>
